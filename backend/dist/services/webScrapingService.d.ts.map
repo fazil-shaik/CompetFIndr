@@ -1,0 +1,1 @@
+{"version":3,"file":"webScrapingService.d.ts","sourceRoot":"","sources":["../../src/services/webScrapingService.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,WAAW,EAAE,MAAM,UAAU,CAAC;AAGvC,qBAAa,kBAAkB;WAChB,aAAa,CAAC,GAAG,EAAE,MAAM,GAAG,OAAO,CAAC,WAAW,CAAC;WAqKhD,sBAAsB,CAAC,IAAI,EAAE,MAAM,EAAE,GAAG,OAAO,CAAC,WAAW,EAAE,CAAC;CAI5E"}
