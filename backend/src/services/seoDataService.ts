@@ -2,6 +2,7 @@ import axios from 'axios';
 import { SEOData } from '../types';
 import { config } from '../config';
 import { CacheService } from './cacheService';
+import { SerpApiService } from './serpApiService';
 
 export class SEODataService {
   static async getSEOData(url: string): Promise<SEOData> {
@@ -35,38 +36,20 @@ export class SEODataService {
     try {
       const domain = new URL(url).hostname;
       
-      // Get organic search results for the domain
-      const searchResponse = await axios.get('https://serpapi.com/search', {
-        params: {
-          engine: 'google',
-          q: `site:${domain}`,
-          api_key: config.serpApiKey,
-          num: 10
-        },
-        timeout: 15000
-      });
-
-      const organicResults = searchResponse.data.organic_results || [];
+      // Use the enhanced SERP API service for real data
+      const competitorData = await SerpApiService.getCompetitorAnalysis(domain);
       
-      // Extract keywords from organic results
-      const keywords = organicResults
-        .map((result: any) => result.title)
-        .filter((title: string) => title)
-        .join(' ')
-        .toLowerCase()
-        .split(/\s+/)
-        .filter((word: string) => word.length > 3)
-        .slice(0, 20);
-
-      // Estimate domain authority based on search results count
-      const resultsCount = searchResponse.data.search_information?.total_results || 0;
-      const domainAuthority = Math.min(Math.floor(Math.log10(resultsCount + 1) * 10), 100);
+      // Extract keywords from SERP data
+      const keywords = competitorData.keywords
+        .sort((a, b) => b.searchVolume - a.searchVolume)
+        .slice(0, 20)
+        .map(k => k.keyword);
 
       return {
-        domainAuthority,
-        keywords: [...new Set(keywords)] as string[], // Remove duplicates
-        backlinks: Math.floor(Math.random() * 10000) + 100, // Simulated
-        organicTraffic: Math.floor(Math.random() * 100000) + 1000 // Simulated
+        domainAuthority: competitorData.domainAuthority,
+        keywords,
+        backlinks: competitorData.backlinks,
+        organicTraffic: competitorData.organicTraffic
       };
     } catch (error) {
       console.error('SERP API error:', error);

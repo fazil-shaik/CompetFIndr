@@ -12,6 +12,8 @@ const database_1 = require("./config/database");
 const auth_1 = __importDefault(require("./routes/auth"));
 const analysis_1 = __importDefault(require("./routes/analysis"));
 const reports_1 = __importDefault(require("./routes/reports"));
+const profile_1 = __importDefault(require("./routes/profile"));
+const socialMedia_1 = __importDefault(require("./routes/socialMedia"));
 const app = (0, express_1.default)();
 app.use((0, helmet_1.default)());
 app.use((0, cors_1.default)({
@@ -50,6 +52,8 @@ app.get('/health', async (req, res) => {
 app.use('/api/auth', auth_1.default);
 app.use('/api/analysis', analysis_1.default);
 app.use('/api/reports', reports_1.default);
+app.use('/api/profile', profile_1.default);
+app.use('/api/social-media', socialMedia_1.default);
 app.use((err, req, res, next) => {
     console.error('Error:', err);
     res.status(500).json({ error: 'Internal server error' });

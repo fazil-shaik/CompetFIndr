@@ -6,6 +6,7 @@ export interface ValidationResult {
     statusCode?: number;
 }
 export declare class URLValidationService {
+    static isValidUrl(url: string): Promise<boolean>;
     static validateUrl(url: string): Promise<ValidationResult>;
     static validateUrls(urls: string[]): Promise<ValidationResult[]>;
     static filterValidUrls(validationResults: ValidationResult[]): string[];

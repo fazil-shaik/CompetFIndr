@@ -10,6 +10,14 @@ export interface ValidationResult {
 }
 
 export class URLValidationService {
+  static async isValidUrl(url: string): Promise<boolean> {
+    try {
+      const result = await this.validateUrl(url);
+      return result.isValid;
+    } catch (error) {
+      return false;
+    }
+  }
   static async validateUrl(url: string): Promise<ValidationResult> {
     try {
       // Clean and normalize URL

@@ -97,9 +97,9 @@ Website: ${competitor.url}
 Website Content:
 - Title: ${competitor.scrapedData.title}
 - Description: ${competitor.scrapedData.description}
-- Services: ${competitor.scrapedData.services.join(', ')}
-- Value Propositions: ${competitor.scrapedData.valuePropositions.join(', ')}
-- Pricing Info: ${competitor.scrapedData.pricing.join(', ')}
+- Services: ${competitor.scrapedData.services?.join(', ') || 'Not specified'}
+- Value Propositions: ${competitor.scrapedData.valuePropositions?.join(', ') || 'Not specified'}
+- Pricing Info: ${competitor.scrapedData.pricing?.join(', ') || 'Not specified'}
 
 SEO Metrics:
 - Domain Authority: ${competitor.seoMetrics.domainAuthority}
@@ -111,7 +111,7 @@ Review Summary:
 - Average Rating: ${competitor.reviewSummary.averageRating}/5
 - Total Reviews: ${competitor.reviewSummary.totalReviews}
 - Sentiment: ${competitor.reviewSummary.sentiment}
-- Common Themes: ${competitor.reviewSummary.commonThemes.join(', ')}
+- Common Themes: ${competitor.reviewSummary.commonTopics?.map(t => t.topic).join(', ') || 'Not available'}
 
 Please provide analysis in this JSON format:
 {
@@ -177,88 +177,110 @@ Focus on actionable insights that would help a competitor understand how to comp
     // Analyze SEO strengths/weaknesses
     if (competitor.seoMetrics.domainAuthority > 60) {
       strengths.push({
-        category: 'SEO',
+        type: 'strength',
+        title: 'Strong SEO Performance',
         description: `Strong domain authority (${competitor.seoMetrics.domainAuthority}) indicates established online presence`,
-        confidence: 0.8,
-        sources: ['seo']
+        impact: 'high',
+        category: 'SEO',
+        confidence: 0.8
       });
     } else if (competitor.seoMetrics.domainAuthority < 30) {
       weaknesses.push({
-        category: 'SEO',
+        type: 'weakness',
+        title: 'Poor SEO Performance',
         description: `Low domain authority (${competitor.seoMetrics.domainAuthority}) suggests limited SEO optimization`,
-        confidence: 0.7,
-        sources: ['seo']
+        impact: 'medium',
+        category: 'SEO',
+        confidence: 0.7
       });
       opportunities.push({
-        category: 'SEO',
+        type: 'opportunity',
+        title: 'SEO Opportunity',
         description: 'Opportunity to outrank with better SEO strategy and content marketing',
-        confidence: 0.8,
-        sources: ['seo']
+        impact: 'high',
+        category: 'SEO',
+        confidence: 0.8
       });
     }
 
     // Analyze review performance
     if (competitor.reviewSummary.averageRating > 4.0) {
       strengths.push({
-        category: 'Customer Service',
+        type: 'strength',
+        title: 'Excellent Customer Satisfaction',
         description: `Excellent customer satisfaction with ${competitor.reviewSummary.averageRating}/5 rating`,
-        confidence: 0.9,
-        sources: ['reviews']
+        impact: 'high',
+        category: 'Customer Service',
+        confidence: 0.9
       });
     } else if (competitor.reviewSummary.averageRating < 3.0) {
       weaknesses.push({
-        category: 'Customer Service',
+        type: 'weakness',
+        title: 'Poor Customer Satisfaction',
         description: `Poor customer satisfaction with ${competitor.reviewSummary.averageRating}/5 rating`,
-        confidence: 0.8,
-        sources: ['reviews']
+        impact: 'high',
+        category: 'Customer Service',
+        confidence: 0.8
       });
       opportunities.push({
-        category: 'Customer Experience',
+        type: 'opportunity',
+        title: 'Customer Experience Gap',
         description: 'Opportunity to capture dissatisfied customers with superior service',
-        confidence: 0.9,
-        sources: ['reviews']
+        impact: 'high',
+        category: 'Customer Experience',
+        confidence: 0.9
       });
     }
 
     // Analyze content and messaging
-    if (competitor.scrapedData.valuePropositions.length === 0) {
+    if (!competitor.scrapedData.valuePropositions || competitor.scrapedData.valuePropositions.length === 0) {
       weaknesses.push({
-        category: 'Marketing',
+        type: 'weakness',
+        title: 'Unclear Value Proposition',
         description: 'Unclear value proposition and messaging on website',
-        confidence: 0.7,
-        sources: ['website']
+        impact: 'medium',
+        category: 'Marketing',
+        confidence: 0.7
       });
       opportunities.push({
-        category: 'Marketing',
+        type: 'opportunity',
+        title: 'Messaging Opportunity',
         description: 'Opportunity to differentiate with clearer value proposition',
-        confidence: 0.8,
-        sources: ['website']
+        impact: 'medium',
+        category: 'Marketing',
+        confidence: 0.8
       });
     }
 
     // Analyze pricing transparency
-    if (competitor.scrapedData.pricing.length === 0) {
+    if (!competitor.scrapedData.pricing || competitor.scrapedData.pricing.length === 0) {
       weaknesses.push({
-        category: 'Product',
+        type: 'weakness',
+        title: 'Pricing Transparency',
         description: 'Lack of transparent pricing information may deter potential customers',
-        confidence: 0.6,
-        sources: ['website']
+        impact: 'medium',
+        category: 'Product',
+        confidence: 0.6
       });
       opportunities.push({
-        category: 'Market',
+        type: 'opportunity',
+        title: 'Pricing Strategy',
         description: 'Opportunity to gain trust with transparent pricing strategy',
-        confidence: 0.7,
-        sources: ['website']
+        impact: 'medium',
+        category: 'Market',
+        confidence: 0.7
       });
     }
 
     // Ensure we have at least some insights
     if (strengths.length === 0) {
       strengths.push({
-        category: 'Market',
+        type: 'strength',
+        title: 'Market Presence',
         description: 'Established presence in the market with active website',
-        confidence: 0.5,
-        sources: ['website']
+        impact: 'low',
+        category: 'Market',
+        confidence: 0.5
       });
     }
 
@@ -276,9 +298,9 @@ Focus on actionable insights that would help a competitor understand how to comp
         const competitorSummaries = competitors.map(comp => ({
           name: comp.companyName,
           url: comp.url,
-          strengthsCount: comp.strengths.length,
-          weaknessesCount: comp.weaknesses.length,
-          opportunitiesCount: comp.opportunities.length,
+          strengthsCount: comp.strengths?.length || 0,
+          weaknessesCount: comp.weaknesses?.length || 0,
+          opportunitiesCount: comp.opportunities?.length || 0,
           rating: comp.reviewSummary.averageRating,
           domainAuthority: comp.seoMetrics.domainAuthority
         }));
@@ -326,7 +348,7 @@ Keep it concise and actionable.
   }
 
   private static generateFallbackSummary(competitors: CompetitorAnalysis[]): string {
-    const totalOpportunities = competitors.reduce((sum, comp) => sum + comp.opportunities.length, 0);
+    const totalOpportunities = competitors.reduce((sum, comp) => sum + (comp.opportunities?.length || 0), 0);
     const avgRating = competitors.reduce((sum, comp) => sum + comp.reviewSummary.averageRating, 0) / competitors.length;
     const avgDomainAuthority = competitors.reduce((sum, comp) => sum + comp.seoMetrics.domainAuthority, 0) / competitors.length;
 

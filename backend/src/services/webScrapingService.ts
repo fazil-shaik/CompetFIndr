@@ -141,9 +141,32 @@ export class WebScrapingService {
         };
       });
 
-      const result = {
+      const result: ScrapedData = {
+        title: scrapedData.title,
+        description: scrapedData.description,
+        content: scrapedData.content,
         url,
-        ...scrapedData
+        keywords: [], // Will be extracted from content later
+        headings: {
+          h1: [],
+          h2: [],
+          h3: []
+        },
+        images: [],
+        links: [],
+        socialMedia: [],
+        contactInfo: {
+          emails: [],
+          phones: [],
+          addresses: []
+        },
+        technologies: [],
+        services: scrapedData.services,
+        valuePropositions: scrapedData.valuePropositions,
+        pricing: scrapedData.pricing,
+        loadTime: 0,
+        wordCount: scrapedData.content.split(' ').length,
+        lastScraped: new Date()
       };
 
       // Cache the result
@@ -153,13 +176,31 @@ export class WebScrapingService {
     } catch (error) {
       console.error(`Error scraping ${url}:`, error);
       return {
-        url,
         title: '',
         description: '',
         content: '',
-        pricing: [],
+        url,
+        keywords: [],
+        headings: {
+          h1: [],
+          h2: [],
+          h3: []
+        },
+        images: [],
+        links: [],
+        socialMedia: [],
+        contactInfo: {
+          emails: [],
+          phones: [],
+          addresses: []
+        },
+        technologies: [],
         services: [],
-        valuePropositions: []
+        valuePropositions: [],
+        pricing: [],
+        loadTime: 0,
+        wordCount: 0,
+        lastScraped: new Date()
       };
     } finally {
       if (browser) {

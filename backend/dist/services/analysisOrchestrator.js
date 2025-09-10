@@ -8,6 +8,8 @@ const webScrapingService_1 = require("./webScrapingService");
 const seoDataService_1 = require("./seoDataService");
 const reviewAggregatorService_1 = require("./reviewAggregatorService");
 const aiAnalysisService_1 = require("./aiAnalysisService");
+const competitorDiscoveryService_1 = require("./competitorDiscoveryService");
+const socialMediaIntelligenceService_1 = require("./socialMediaIntelligenceService");
 class AnalysisOrchestrator {
     static async startAnalysis(urls, userId) {
         const analysisId = (0, uuid_1.v4)();
@@ -71,16 +73,41 @@ class AnalysisOrchestrator {
             const progressPerUrl = 60 / validUrls.length;
             for (let i = 0; i < validUrls.length; i++) {
                 const url = validUrls[i];
+                const domain = new URL(url).hostname;
+                const companyName = new URL(url).hostname.replace('www.', '').split('.')[0];
                 const scrapedData = await webScrapingService_1.WebScrapingService.scrapeWebsite(url);
                 const seoData = await seoDataService_1.SEODataService.getSEOData(url);
                 const reviewData = await reviewAggregatorService_1.ReviewAggregatorService.getReviews(url);
+                let socialMediaAnalysis;
+                try {
+                    socialMediaAnalysis = await socialMediaIntelligenceService_1.SocialMediaIntelligenceService.analyzeSocialMediaPresence(scrapedData.title || companyName, domain);
+                }
+                catch (error) {
+                    console.error(`Error getting social media analysis for ${domain}:`, error);
+                    socialMediaAnalysis = undefined;
+                }
+                let competitorInsights;
+                try {
+                    competitorInsights = await competitorDiscoveryService_1.CompetitorDiscoveryService.getCompetitorInsights(domain);
+                }
+                catch (error) {
+                    console.error(`Error getting insights for ${domain}:`, error);
+                    competitorInsights = {
+                        strengths: [],
+                        weaknesses: [],
+                        opportunities: [],
+                        threats: []
+                    };
+                }
                 competitors.push({
                     id: (0, uuid_1.v4)(),
                     url,
-                    companyName: scrapedData.title || new URL(url).hostname,
+                    companyName: scrapedData.title || companyName,
                     scrapedData,
                     seoMetrics: seoData,
                     reviewSummary: reviewData,
+                    socialMediaAnalysis,
+                    competitorInsights,
                     lastAnalyzed: new Date()
                 });
                 await this.updateProgress(analysisId, 10 + (i + 1) * progressPerUrl);

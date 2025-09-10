@@ -22,8 +22,91 @@ export interface SEOData {
 export interface ReviewData {
   averageRating: number;
   totalReviews: number;
-  sentiment: 'positive' | 'neutral' | 'negative';
-  commonThemes: string[];
+  sources: {
+    platform: string;
+    rating: number;
+    reviewCount: number;
+    url: string;
+  }[];
+  sentiment: {
+    positive: number;
+    negative: number;
+    neutral: number;
+  } | string;
+  commonTopics: {
+    topic: string;
+    mentions: number;
+    sentiment: 'positive' | 'negative' | 'neutral';
+  }[];
+  commonThemes?: {
+    topic: string;
+    mentions: number;
+    sentiment: 'positive' | 'negative' | 'neutral';
+  }[];
+  lastUpdated: Date;
+}
+
+export interface SocialMediaData {
+  platform: string;
+  handle: string;
+  url: string;
+  followers: number;
+  following: number;
+  posts: number;
+  engagementRate: number;
+  avgLikes: number;
+  avgComments: number;
+  avgShares: number;
+  postingFrequency: {
+    daily: number;
+    weekly: number;
+    monthly: number;
+  };
+  contentThemes: {
+    theme: string;
+    percentage: number;
+    engagement: number;
+  }[];
+  topPosts: {
+    id: string;
+    content: string;
+    likes: number;
+    comments: number;
+    shares: number;
+    date: Date;
+    engagement: number;
+    isViral: boolean;
+  }[];
+  recentActivity: {
+    date: Date;
+    postsCount: number;
+    totalEngagement: number;
+  }[];
+  lastUpdated: Date;
+  isDemo?: boolean;
+  source?: 'website' | 'search' | 'demo';
+}
+
+export interface SocialMediaAnalysis {
+  platforms: SocialMediaData[];
+  overallEngagement: number;
+  bestPerformingPlatform: string;
+  contentStrategy: {
+    primaryThemes: string[];
+    postingPattern: string;
+    engagementTactics: string[];
+  };
+  viralContent: {
+    post: any;
+    platform: string;
+    viralScore: number;
+    reasons: string[];
+  }[];
+  competitiveInsights: {
+    strengths: string[];
+    weaknesses: string[];
+    opportunities: string[];
+  };
 }
 
 export interface CompetitorAnalysis {
@@ -35,6 +118,7 @@ export interface CompetitorAnalysis {
   opportunities: Insight[];
   seoMetrics: SEOData;
   reviewSummary: ReviewData;
+  socialMediaAnalysis?: SocialMediaAnalysis;
   lastAnalyzed: Date;
 }
 

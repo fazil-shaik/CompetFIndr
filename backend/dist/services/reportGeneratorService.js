@@ -308,39 +308,39 @@ class ReportGeneratorService {
                     <div class="insights-section">
                         <div class="insights-grid">
                             <div class="insight-category strengths">
-                                <h4>Strengths (${competitor.strengths.length})</h4>
-                                ${competitor.strengths.map(insight => `
+                                <h4>Strengths (${competitor.strengths?.length || 0})</h4>
+                                ${competitor.strengths?.map(insight => `
                                     <div class="insight-item">
                                         <div class="insight-category-tag">${insight.category}</div>
-                                        <div class="confidence">${Math.round(insight.confidence * 100)}%</div>
+                                        <div class="confidence">${Math.round((insight.confidence || 0) * 100)}%</div>
                                         <div>${insight.description}</div>
                                     </div>
-                                `).join('')}
-                                ${competitor.strengths.length === 0 ? '<div class="insight-item">No strengths identified</div>' : ''}
+                                `).join('') || ''}
+                                ${(competitor.strengths?.length || 0) === 0 ? '<div class="insight-item">No strengths identified</div>' : ''}
                             </div>
                             
                             <div class="insight-category weaknesses">
-                                <h4>Weaknesses (${competitor.weaknesses.length})</h4>
-                                ${competitor.weaknesses.map(insight => `
+                                <h4>Weaknesses (${competitor.weaknesses?.length || 0})</h4>
+                                ${competitor.weaknesses?.map(insight => `
                                     <div class="insight-item">
                                         <div class="insight-category-tag">${insight.category}</div>
-                                        <div class="confidence">${Math.round(insight.confidence * 100)}%</div>
+                                        <div class="confidence">${Math.round((insight.confidence || 0) * 100)}%</div>
                                         <div>${insight.description}</div>
                                     </div>
-                                `).join('')}
-                                ${competitor.weaknesses.length === 0 ? '<div class="insight-item">No weaknesses identified</div>' : ''}
+                                `).join('') || ''}
+                                ${(competitor.weaknesses?.length || 0) === 0 ? '<div class="insight-item">No weaknesses identified</div>' : ''}
                             </div>
                             
                             <div class="insight-category opportunities">
-                                <h4>Opportunities (${competitor.opportunities.length})</h4>
-                                ${competitor.opportunities.map(insight => `
+                                <h4>Opportunities (${competitor.opportunities?.length || 0})</h4>
+                                ${competitor.opportunities?.map(insight => `
                                     <div class="insight-item">
                                         <div class="insight-category-tag">${insight.category}</div>
-                                        <div class="confidence">${Math.round(insight.confidence * 100)}%</div>
+                                        <div class="confidence">${Math.round((insight.confidence || 0) * 100)}%</div>
                                         <div>${insight.description}</div>
                                     </div>
-                                `).join('')}
-                                ${competitor.opportunities.length === 0 ? '<div class="insight-item">No opportunities identified</div>' : ''}
+                                `).join('') || ''}
+                                ${(competitor.opportunities?.length || 0) === 0 ? '<div class="insight-item">No opportunities identified</div>' : ''}
                             </div>
                         </div>
                     </div>

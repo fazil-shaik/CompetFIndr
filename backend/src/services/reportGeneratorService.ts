@@ -5,66 +5,66 @@ import path from 'path';
 import { CompetitorAnalysis } from '../types';
 
 export class ReportGeneratorService {
-  private static reportsDir = path.join(process.cwd(), 'reports');
+    private static reportsDir = path.join(process.cwd(), 'reports');
 
-  static async generatePDFReport(
-    competitors: CompetitorAnalysis[],
-    summary: string,
-    analysisId: string
-  ): Promise<string> {
-    try {
-      // Ensure reports directory exists
-      await fs.mkdir(this.reportsDir, { recursive: true });
+    static async generatePDFReport(
+        competitors: CompetitorAnalysis[],
+        summary: string,
+        analysisId: string
+    ): Promise<string> {
+        try {
+            // Ensure reports directory exists
+            await fs.mkdir(this.reportsDir, { recursive: true });
 
-      const reportId = uuidv4();
-      const fileName = `competitor-analysis-${reportId}.pdf`;
-      const filePath = path.join(this.reportsDir, fileName);
+            const reportId = uuidv4();
+            const fileName = `competitor-analysis-${reportId}.pdf`;
+            const filePath = path.join(this.reportsDir, fileName);
 
-      // Generate HTML content
-      const htmlContent = this.generateHTMLReport(competitors, summary, analysisId);
+            // Generate HTML content
+            const htmlContent = this.generateHTMLReport(competitors, summary, analysisId);
 
-      // Generate PDF using Puppeteer
-      const browser = await puppeteer.launch({
-        headless: 'new',
-        args: ['--no-sandbox', '--disable-setuid-sandbox']
-      });
+            // Generate PDF using Puppeteer
+            const browser = await puppeteer.launch({
+                headless: 'new',
+                args: ['--no-sandbox', '--disable-setuid-sandbox']
+            });
 
-      const page = await browser.newPage();
-      await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
+            const page = await browser.newPage();
+            await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
 
-      await page.pdf({
-        path: filePath,
-        format: 'A4',
-        printBackground: true,
-        margin: {
-          top: '20mm',
-          right: '15mm',
-          bottom: '20mm',
-          left: '15mm'
+            await page.pdf({
+                path: filePath,
+                format: 'A4',
+                printBackground: true,
+                margin: {
+                    top: '20mm',
+                    right: '15mm',
+                    bottom: '20mm',
+                    left: '15mm'
+                }
+            });
+
+            await browser.close();
+
+            return fileName;
+        } catch (error) {
+            console.error('Error generating PDF report:', error);
+            throw new Error('Failed to generate PDF report');
         }
-      });
-
-      await browser.close();
-
-      return fileName;
-    } catch (error) {
-      console.error('Error generating PDF report:', error);
-      throw new Error('Failed to generate PDF report');
     }
-  }
 
-  private static generateHTMLReport(
-    competitors: CompetitorAnalysis[],
-    summary: string,
-    analysisId: string
-  ): string {
-    const currentDate = new Date().toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    private static generateHTMLReport(
+        competitors: CompetitorAnalysis[],
+        summary: string,
+        analysisId: string
+    ): string {
+        const currentDate = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
 
-    return `
+        return `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -325,39 +325,39 @@ export class ReportGeneratorService {
                     <div class="insights-section">
                         <div class="insights-grid">
                             <div class="insight-category strengths">
-                                <h4>Strengths (${competitor.strengths.length})</h4>
-                                ${competitor.strengths.map(insight => `
+                                <h4>Strengths (${competitor.strengths?.length || 0})</h4>
+                                ${competitor.strengths?.map(insight => `
                                     <div class="insight-item">
                                         <div class="insight-category-tag">${insight.category}</div>
-                                        <div class="confidence">${Math.round(insight.confidence * 100)}%</div>
+                                        <div class="confidence">${Math.round((insight.confidence || 0) * 100)}%</div>
                                         <div>${insight.description}</div>
                                     </div>
-                                `).join('')}
-                                ${competitor.strengths.length === 0 ? '<div class="insight-item">No strengths identified</div>' : ''}
+                                `).join('') || ''}
+                                ${(competitor.strengths?.length || 0) === 0 ? '<div class="insight-item">No strengths identified</div>' : ''}
                             </div>
                             
                             <div class="insight-category weaknesses">
-                                <h4>Weaknesses (${competitor.weaknesses.length})</h4>
-                                ${competitor.weaknesses.map(insight => `
+                                <h4>Weaknesses (${competitor.weaknesses?.length || 0})</h4>
+                                ${competitor.weaknesses?.map(insight => `
                                     <div class="insight-item">
                                         <div class="insight-category-tag">${insight.category}</div>
-                                        <div class="confidence">${Math.round(insight.confidence * 100)}%</div>
+                                        <div class="confidence">${Math.round((insight.confidence || 0) * 100)}%</div>
                                         <div>${insight.description}</div>
                                     </div>
-                                `).join('')}
-                                ${competitor.weaknesses.length === 0 ? '<div class="insight-item">No weaknesses identified</div>' : ''}
+                                `).join('') || ''}
+                                ${(competitor.weaknesses?.length || 0) === 0 ? '<div class="insight-item">No weaknesses identified</div>' : ''}
                             </div>
                             
                             <div class="insight-category opportunities">
-                                <h4>Opportunities (${competitor.opportunities.length})</h4>
-                                ${competitor.opportunities.map(insight => `
+                                <h4>Opportunities (${competitor.opportunities?.length || 0})</h4>
+                                ${competitor.opportunities?.map(insight => `
                                     <div class="insight-item">
                                         <div class="insight-category-tag">${insight.category}</div>
-                                        <div class="confidence">${Math.round(insight.confidence * 100)}%</div>
+                                        <div class="confidence">${Math.round((insight.confidence || 0) * 100)}%</div>
                                         <div>${insight.description}</div>
                                     </div>
-                                `).join('')}
-                                ${competitor.opportunities.length === 0 ? '<div class="insight-item">No opportunities identified</div>' : ''}
+                                `).join('') || ''}
+                                ${(competitor.opportunities?.length || 0) === 0 ? '<div class="insight-item">No opportunities identified</div>' : ''}
                             </div>
                         </div>
                     </div>
@@ -374,18 +374,18 @@ export class ReportGeneratorService {
     </div>
 </body>
 </html>`;
-  }
-
-  static async getReportPath(fileName: string): Promise<string> {
-    return path.join(this.reportsDir, fileName);
-  }
-
-  static async deleteReport(fileName: string): Promise<void> {
-    try {
-      const filePath = path.join(this.reportsDir, fileName);
-      await fs.unlink(filePath);
-    } catch (error) {
-      console.error('Error deleting report:', error);
     }
-  }
+
+    static async getReportPath(fileName: string): Promise<string> {
+        return path.join(this.reportsDir, fileName);
+    }
+
+    static async deleteReport(fileName: string): Promise<void> {
+        try {
+            const filePath = path.join(this.reportsDir, fileName);
+            await fs.unlink(filePath);
+        } catch (error) {
+            console.error('Error deleting report:', error);
+        }
+    }
 }

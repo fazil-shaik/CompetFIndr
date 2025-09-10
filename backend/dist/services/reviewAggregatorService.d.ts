@@ -10,5 +10,8 @@ export declare class ReviewAggregatorService {
     private static ratingsToSentiment;
     private static ratingsToSentimentScore;
     private static calculateOverallSentiment;
+    private static createSentimentObject;
+    private static convertThemesToTopics;
+    private static consolidateThemes;
 }
 //# sourceMappingURL=reviewAggregatorService.d.ts.map

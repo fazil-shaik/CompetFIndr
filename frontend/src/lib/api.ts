@@ -43,3 +43,30 @@ export const analysisApi = {
     return response.data;
   }
 };
+
+export const socialMediaApi = {
+  async analyzeSocialMedia(companyName: string, domain: string): Promise<any> {
+    const response = await api.post('/social-media/analyze', { companyName, domain });
+    return response.data;
+  },
+
+  async getPlatforms(domain: string): Promise<any> {
+    const response = await api.get(`/social-media/platforms/${domain}`);
+    return response.data;
+  },
+
+  async getEngagementMetrics(domain: string): Promise<any> {
+    const response = await api.get(`/social-media/engagement/${domain}`);
+    return response.data;
+  },
+
+  async getContentAnalysis(domain: string): Promise<any> {
+    const response = await api.get(`/social-media/content/${domain}`);
+    return response.data;
+  },
+
+  async getInsights(domain: string): Promise<any> {
+    const response = await api.get(`/social-media/insights/${domain}`);
+    return response.data;
+  }
+};

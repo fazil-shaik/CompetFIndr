@@ -6,6 +6,9 @@ import { WebScrapingService } from './webScrapingService';
 import { SEODataService } from './seoDataService';
 import { ReviewAggregatorService } from './reviewAggregatorService';
 import { AIAnalysisService } from './aiAnalysisService';
+import { SerpApiService } from './serpApiService';
+import { CompetitorDiscoveryService } from './competitorDiscoveryService';
+import { SocialMediaIntelligenceService } from './socialMediaIntelligenceService';
 
 export class AnalysisOrchestrator {
   static async startAnalysis(urls: string[], userId: string): Promise<AnalysisResponse> {
@@ -91,23 +94,53 @@ export class AnalysisOrchestrator {
 
       for (let i = 0; i < validUrls.length; i++) {
         const url = validUrls[i];
+        const domain = new URL(url).hostname;
+        const companyName = new URL(url).hostname.replace('www.', '').split('.')[0];
         
         // Scrape website data
         const scrapedData = await WebScrapingService.scrapeWebsite(url);
         
-        // Get SEO data
+        // Get enhanced SEO data using SERP API
         const seoData = await SEODataService.getSEOData(url);
         
         // Get review data
         const reviewData = await ReviewAggregatorService.getReviews(url);
+        
+        // Get social media intelligence
+        let socialMediaAnalysis;
+        try {
+          socialMediaAnalysis = await SocialMediaIntelligenceService.analyzeSocialMediaPresence(
+            scrapedData.title || companyName,
+            domain
+          );
+        } catch (error) {
+          console.error(`Error getting social media analysis for ${domain}:`, error);
+          socialMediaAnalysis = undefined;
+        }
+        
+        // Get competitor insights using SERP API
+        let competitorInsights;
+        try {
+          competitorInsights = await CompetitorDiscoveryService.getCompetitorInsights(domain);
+        } catch (error) {
+          console.error(`Error getting insights for ${domain}:`, error);
+          competitorInsights = {
+            strengths: [],
+            weaknesses: [],
+            opportunities: [],
+            threats: []
+          };
+        }
 
         competitors.push({
           id: uuidv4(),
           url,
-          companyName: scrapedData.title || new URL(url).hostname,
+          companyName: scrapedData.title || companyName,
           scrapedData,
           seoMetrics: seoData,
           reviewSummary: reviewData,
+          socialMediaAnalysis,
+          competitorInsights,
           lastAnalyzed: new Date()
         });
 
