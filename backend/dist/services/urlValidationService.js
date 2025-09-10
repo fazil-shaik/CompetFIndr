@@ -7,6 +7,15 @@ exports.URLValidationService = void 0;
 const axios_1 = __importDefault(require("axios"));
 const url_1 = require("url");
 class URLValidationService {
+    static async isValidUrl(url) {
+        try {
+            const result = await this.validateUrl(url);
+            return result.isValid;
+        }
+        catch (error) {
+            return false;
+        }
+    }
     static async validateUrl(url) {
         try {
             let cleanedUrl = url.trim();

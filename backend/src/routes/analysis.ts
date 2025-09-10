@@ -1,12 +1,20 @@
 import { Router, Response } from 'express';
 import Joi from 'joi';
 import { AnalysisOrchestrator } from '../services/analysisOrchestrator';
+import { CompetitorDiscoveryService } from '../services/competitorDiscoveryService';
 import { authenticateToken, AuthRequest } from '../middleware/auth';
 
 const router = Router();
 
 const startAnalysisSchema = Joi.object({
   urls: Joi.array().items(Joi.string().uri()).min(1).max(5).required()
+});
+
+const discoverCompetitorsSchema = Joi.object({
+  industry: Joi.string().min(1).max(100).required(),
+  keywords: Joi.array().items(Joi.string().min(1).max(50)).min(1).max(10).required(),
+  location: Joi.string().max(50).optional(),
+  excludeDomains: Joi.array().items(Joi.string()).optional()
 });
 
 // Start analysis
@@ -81,6 +89,47 @@ router.get('/history', authenticateToken, async (req: AuthRequest, res: Response
   } catch (error: any) {
     console.error('Get user analyses error:', error);
     res.status(500).json({ error: 'Failed to get user analyses' });
+  }
+});
+
+// Discover competitors
+router.post('/discover-competitors', authenticateToken, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ error: 'User not authenticated' });
+      return;
+    }
+
+    const { error, value } = discoverCompetitorsSchema.validate(req.body);
+    if (error) {
+      res.status(400).json({ error: error.details[0].message });
+      return;
+    }
+
+    const competitors = await CompetitorDiscoveryService.discoverCompetitors(value);
+    
+    res.json({ competitors });
+  } catch (error: any) {
+    console.error('Discover competitors error:', error);
+    res.status(500).json({ error: error.message || 'Failed to discover competitors' });
+  }
+});
+
+// Get competitor insights
+router.get('/competitor-insights/:domain', authenticateToken, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ error: 'User not authenticated' });
+      return;
+    }
+
+    const { domain } = req.params;
+    const insights = await CompetitorDiscoveryService.getCompetitorInsights(domain);
+    
+    res.json({ insights });
+  } catch (error: any) {
+    console.error('Get competitor insights error:', error);
+    res.status(500).json({ error: 'Failed to get competitor insights' });
   }
 });
 

@@ -6,6 +6,7 @@ A comprehensive AI-powered competitor analysis tool that helps businesses identi
 
 - **AI-Powered SWOT Analysis**: Get detailed insights on competitor strengths, weaknesses, and opportunities
 - **Multi-Source Data Collection**: Analyze websites, SEO metrics, and customer reviews
+- **Social Media Intelligence**: Comprehensive analysis of competitor social media presence across LinkedIn, Twitter, Facebook, and Instagram
 - **Real-time Progress Tracking**: Monitor analysis progress with live updates
 - **Professional PDF Reports**: Export comprehensive reports for sharing
 - **Responsive Dashboard**: Beautiful, animated interface with gradient backgrounds
@@ -152,7 +153,13 @@ SERP_API_KEY=your-serp-key      # For advanced SEO data
 - View SEO metrics, review summaries, and insights
 - Export professional PDF reports
 
-### 4. Manage History
+### 4. View Social Media Intelligence
+- Analyze competitor social media presence across major platforms
+- Track engagement rates, posting frequency, and content themes
+- Identify viral content and successful campaigns
+- Get competitive insights and recommendations
+
+### 5. Manage History
 - Access previous analyses from the History tab
 - Re-download reports or view past results
 

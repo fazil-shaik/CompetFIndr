@@ -2,11 +2,12 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  Download, Plus, TrendingUp, TrendingDown, Target, 
-  ExternalLink, Star, BarChart3, Globe, Users, Award, AlertTriangle 
+import {
+  Download, Plus, TrendingUp, TrendingDown, Target,
+  ExternalLink, Star, BarChart3, Globe, Users, Award, AlertTriangle, Share2
 } from 'lucide-react';
 import { CompetitorAnalysis, Insight } from '../../types';
+import SocialMediaAnalysisComponent from './SocialMediaAnalysis';
 import toast from 'react-hot-toast';
 
 interface AnalysisResultsProps {
@@ -17,7 +18,7 @@ interface AnalysisResultsProps {
 
 export default function AnalysisResults({ competitors, summary, onNewAnalysis }: AnalysisResultsProps) {
   const [selectedCompetitor, setSelectedCompetitor] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'overview' | 'strengths' | 'weaknesses' | 'opportunities'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'strengths' | 'weaknesses' | 'opportunities' | 'social'>('overview');
 
   const handleExportPDF = async () => {
     try {
@@ -45,8 +46,21 @@ export default function AnalysisResults({ competitors, summary, onNewAnalysis }:
     return 'text-red-400';
   };
 
-  const getSentimentColor = (sentiment: string) => {
-    switch (sentiment) {
+  const getSentimentString = (sentiment: { positive: number; negative: number; neutral: number } | string): string => {
+    if (typeof sentiment === 'string') {
+      return sentiment;
+    }
+
+    // Find the dominant sentiment
+    const { positive, negative, neutral } = sentiment;
+    if (positive > negative && positive > neutral) return 'positive';
+    if (negative > positive && negative > neutral) return 'negative';
+    return 'neutral';
+  };
+
+  const getSentimentColor = (sentiment: { positive: number; negative: number; neutral: number } | string) => {
+    const sentimentString = getSentimentString(sentiment);
+    switch (sentimentString) {
       case 'positive': return 'text-green-400';
       case 'neutral': return 'text-yellow-400';
       case 'negative': return 'text-red-400';
@@ -62,7 +76,7 @@ export default function AnalysisResults({ competitors, summary, onNewAnalysis }:
           <h2 className="text-4xl font-bold text-white mb-2">Analysis Results</h2>
           <p className="text-gray-300">Comprehensive competitor analysis for {competitors.length} competitors</p>
         </div>
-        
+
         <div className="flex items-center space-x-4">
           <button
             onClick={handleExportPDF}
@@ -71,7 +85,7 @@ export default function AnalysisResults({ competitors, summary, onNewAnalysis }:
             <Download className="w-5 h-5" />
             <span>Export PDF</span>
           </button>
-          
+
           <button
             onClick={onNewAnalysis}
             className="flex items-center space-x-2 bg-gradient-to-r from-green-600 to-blue-600 text-white px-6 py-3 rounded-lg hover:from-green-700 hover:to-blue-700 transition-all duration-200"
@@ -103,11 +117,10 @@ export default function AnalysisResults({ competitors, summary, onNewAnalysis }:
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className={`bg-white/10 backdrop-blur-lg rounded-xl p-6 border transition-all duration-300 cursor-pointer ${
-              selectedCompetitor === competitor.id 
-                ? 'border-blue-500 bg-blue-500/20' 
-                : 'border-white/20 hover:border-white/40'
-            }`}
+            className={`bg-white/10 backdrop-blur-lg rounded-xl p-6 border transition-all duration-300 cursor-pointer ${selectedCompetitor === competitor.id
+              ? 'border-blue-500 bg-blue-500/20'
+              : 'border-white/20 hover:border-white/40'
+              }`}
             onClick={() => setSelectedCompetitor(selectedCompetitor === competitor.id ? null : competitor.id)}
           >
             {/* Competitor Header */}
@@ -193,6 +206,7 @@ export default function AnalysisResults({ competitors, summary, onNewAnalysis }:
                 <div className="flex border-b border-white/20">
                   {[
                     { id: 'overview', label: 'Overview', icon: BarChart3 },
+                    { id: 'social', label: 'Social Media', icon: Share2 },
                     { id: 'strengths', label: 'Strengths', icon: TrendingUp },
                     { id: 'weaknesses', label: 'Weaknesses', icon: TrendingDown },
                     { id: 'opportunities', label: 'Opportunities', icon: Target }
@@ -200,11 +214,10 @@ export default function AnalysisResults({ competitors, summary, onNewAnalysis }:
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id as any)}
-                      className={`flex items-center space-x-2 px-6 py-4 transition-all duration-200 ${
-                        activeTab === tab.id
-                          ? 'bg-blue-500/20 text-blue-400 border-b-2 border-blue-500'
-                          : 'text-gray-400 hover:text-white hover:bg-white/5'
-                      }`}
+                      className={`flex items-center space-x-2 px-6 py-4 transition-all duration-200 ${activeTab === tab.id
+                        ? 'bg-blue-500/20 text-blue-400 border-b-2 border-blue-500'
+                        : 'text-gray-400 hover:text-white hover:bg-white/5'
+                        }`}
                     >
                       <tab.icon className="w-4 h-4" />
                       <span>{tab.label}</span>
@@ -214,6 +227,25 @@ export default function AnalysisResults({ competitors, summary, onNewAnalysis }:
 
                 {/* Tab Content */}
                 <div className="p-6">
+                  {activeTab === 'social' && competitor.socialMediaAnalysis && (
+                    <SocialMediaAnalysisComponent 
+                      analysis={competitor.socialMediaAnalysis}
+                      companyName={competitor.companyName}
+                    />
+                  )}
+
+                  {activeTab === 'social' && !competitor.socialMediaAnalysis && (
+                    <div className="text-center py-8">
+                      <Share2 className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                      <h3 className="text-lg font-medium text-white mb-2">
+                        Social Media Analysis Not Available
+                      </h3>
+                      <p className="text-gray-400">
+                        Social media intelligence data is not available for this competitor.
+                      </p>
+                    </div>
+                  )}
+
                   {activeTab === 'overview' && (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                       {/* SEO Metrics */}
@@ -268,18 +300,18 @@ export default function AnalysisResults({ competitors, summary, onNewAnalysis }:
                           <div className="flex justify-between">
                             <span className="text-gray-300">Sentiment</span>
                             <span className={`font-semibold capitalize ${getSentimentColor(competitor.reviewSummary.sentiment)}`}>
-                              {competitor.reviewSummary.sentiment}
+                              {getSentimentString(competitor.reviewSummary.sentiment)}
                             </span>
                           </div>
                         </div>
                         <div className="mt-3">
                           <span className="text-gray-300 text-sm">Common Themes:</span>
                           <div className="flex flex-wrap gap-1 mt-1">
-                            {competitor.reviewSummary.commonThemes.slice(0, 4).map((theme, i) => (
+                            {competitor.reviewSummary.commonTopics?.slice(0, 4).map((theme, i) => (
                               <span key={i} className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded text-xs">
-                                {theme}
+                                {theme.topic}
                               </span>
-                            ))}
+                            )) || []}
                           </div>
                         </div>
                       </div>
@@ -337,11 +369,10 @@ export default function AnalysisResults({ competitors, summary, onNewAnalysis }:
                                     className="bg-white/5 rounded-lg p-4 border border-white/10"
                                   >
                                     <div className="flex items-start space-x-3">
-                                      <div className={`p-2 rounded-lg ${
-                                        activeTab === 'strengths' ? 'bg-green-500/20' :
+                                      <div className={`p-2 rounded-lg ${activeTab === 'strengths' ? 'bg-green-500/20' :
                                         activeTab === 'weaknesses' ? 'bg-red-500/20' :
-                                        'bg-yellow-500/20'
-                                      }`}>
+                                          'bg-yellow-500/20'
+                                        }`}>
                                         <IconComponent className={`w-4 h-4 ${colorClass}`} />
                                       </div>
                                       <div className="flex-1">

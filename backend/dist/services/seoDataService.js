@@ -7,6 +7,7 @@ exports.SEODataService = void 0;
 const axios_1 = __importDefault(require("axios"));
 const config_1 = require("../config");
 const cacheService_1 = require("./cacheService");
+const serpApiService_1 = require("./serpApiService");
 class SEODataService {
     static async getSEOData(url) {
         try {
@@ -32,31 +33,16 @@ class SEODataService {
     static async getSEODataFromSerpAPI(url) {
         try {
             const domain = new URL(url).hostname;
-            const searchResponse = await axios_1.default.get('https://serpapi.com/search', {
-                params: {
-                    engine: 'google',
-                    q: `site:${domain}`,
-                    api_key: config_1.config.serpApiKey,
-                    num: 10
-                },
-                timeout: 15000
-            });
-            const organicResults = searchResponse.data.organic_results || [];
-            const keywords = organicResults
-                .map((result) => result.title)
-                .filter((title) => title)
-                .join(' ')
-                .toLowerCase()
-                .split(/\s+/)
-                .filter((word) => word.length > 3)
-                .slice(0, 20);
-            const resultsCount = searchResponse.data.search_information?.total_results || 0;
-            const domainAuthority = Math.min(Math.floor(Math.log10(resultsCount + 1) * 10), 100);
+            const competitorData = await serpApiService_1.SerpApiService.getCompetitorAnalysis(domain);
+            const keywords = competitorData.keywords
+                .sort((a, b) => b.searchVolume - a.searchVolume)
+                .slice(0, 20)
+                .map(k => k.keyword);
             return {
-                domainAuthority,
-                keywords: [...new Set(keywords)],
-                backlinks: Math.floor(Math.random() * 10000) + 100,
-                organicTraffic: Math.floor(Math.random() * 100000) + 1000
+                domainAuthority: competitorData.domainAuthority,
+                keywords,
+                backlinks: competitorData.backlinks,
+                organicTraffic: competitorData.organicTraffic
             };
         }
         catch (error) {
